@@ -29,22 +29,29 @@ class _FarmerDashboardPageState extends State<FarmerDashboardPage> {
         backgroundColor: Colors.white,
         title: Text(
           "Farmer_J.dashboard".tr(),
-          style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            color: Colors.black,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded, color: Color(0xff1B5E3C)),
-            onPressed: () => context.read<ListingsCubit>().fetchFarmerListings(),
+            onPressed:
+                () => context.read<ListingsCubit>().fetchFarmerListings(),
           ),
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () async => context.read<ListingsCubit>().fetchFarmerListings(),
+        onRefresh:
+            () async => context.read<ListingsCubit>().fetchFarmerListings(),
         color: const Color(0xff1B5E3C),
         child: BlocBuilder<ListingsCubit, ListingsState>(
           builder: (context, state) {
             if (state is ListingsLoading) {
-              return const Center(child: CircularProgressIndicator(color: Color(0xff1B5E3C)));
+              return const Center(
+                child: CircularProgressIndicator(color: Color(0xff1B5E3C)),
+              );
             }
 
             if (state is ListingsError) {
@@ -52,11 +59,22 @@ class _FarmerDashboardPageState extends State<FarmerDashboardPage> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.error_outline_rounded, size: 64, color: Colors.red.shade300),
+                    Icon(
+                      Icons.error_outline_rounded,
+                      size: 64,
+                      color: Colors.red.shade300,
+                    ),
                     const SizedBox(height: 16),
-                    Text(state.message, style: TextStyle(color: Colors.grey.shade600)),
+                    Text(
+                      state.message,
+                      style: TextStyle(color: Colors.grey.shade600),
+                    ),
                     TextButton(
-                      onPressed: () => context.read<ListingsCubit>().fetchFarmerListings(),
+                      onPressed:
+                          () =>
+                              context
+                                  .read<ListingsCubit>()
+                                  .fetchFarmerListings(),
                       child: Text("retry".tr()),
                     ),
                   ],
@@ -66,7 +84,7 @@ class _FarmerDashboardPageState extends State<FarmerDashboardPage> {
 
             if (state is ListingsLoaded) {
               final listings = state.listings;
-              
+
               if (listings.isEmpty) {
                 return _buildEmptyState();
               }
@@ -84,11 +102,17 @@ class _FarmerDashboardPageState extends State<FarmerDashboardPage> {
                       children: [
                         Text(
                           "Farmer_J.listings".tr(),
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         Text(
                           "${listings.length} ${"items".tr()}",
-                          style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+                          style: TextStyle(
+                            color: Colors.grey.shade600,
+                            fontSize: 14,
+                          ),
                         ),
                       ],
                     ),
@@ -97,8 +121,11 @@ class _FarmerDashboardPageState extends State<FarmerDashboardPage> {
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: listings.length,
-                      separatorBuilder: (context, index) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) => _buildListingCard(listings[index]),
+                      separatorBuilder:
+                          (context, index) => const SizedBox(height: 12),
+                      itemBuilder:
+                          (context, index) =>
+                              _buildListingCard(listings[index]),
                     ),
                   ],
                 ),
@@ -110,13 +137,20 @@ class _FarmerDashboardPageState extends State<FarmerDashboardPage> {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const AddListingPage()),
-        ).then((_) => context.read<ListingsCubit>().fetchFarmerListings()),
+        onPressed:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const AddListingPage()),
+            ).then((_) => context.read<ListingsCubit>().fetchFarmerListings()),
         backgroundColor: const Color(0xff1B5E3C),
         icon: const Icon(Icons.add_rounded, color: Colors.white),
-        label: Text("Farmer_J.add_listing".tr(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        label: Text(
+          "Farmer_J.add_listing".tr(),
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
     );
   }
@@ -132,7 +166,11 @@ class _FarmerDashboardPageState extends State<FarmerDashboardPage> {
               color: const Color(0xff1B5E3C).withOpacity(0.05),
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.agriculture_rounded, size: 80, color: const Color(0xff1B5E3C).withOpacity(0.5)),
+            child: Icon(
+              Icons.agriculture_rounded,
+              size: 80,
+              color: const Color(0xff1B5E3C).withOpacity(0.5),
+            ),
           ),
           const SizedBox(height: 24),
           Text(
@@ -161,7 +199,13 @@ class _FarmerDashboardPageState extends State<FarmerDashboardPage> {
         const SizedBox(width: 16),
         _buildStatCard(
           title: "active_status".tr(),
-          value: listings.where((l) => l.status == 'AVAILABLE' || l.status == 'pending').length.toString(),
+          value:
+              listings
+                  .where(
+                    (l) => l.status == 'AVAILABLE' || l.status == 'pending',
+                  )
+                  .length
+                  .toString(),
           icon: Icons.check_circle_outline_rounded,
           color: Colors.blue.shade700,
         ),
@@ -169,7 +213,12 @@ class _FarmerDashboardPageState extends State<FarmerDashboardPage> {
     );
   }
 
-  Widget _buildStatCard({required String title, required String value, required IconData icon, required Color color}) {
+  Widget _buildStatCard({
+    required String title,
+    required String value,
+    required IconData icon,
+    required Color color,
+  }) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(20),
@@ -177,7 +226,11 @@ class _FarmerDashboardPageState extends State<FarmerDashboardPage> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10, offset: const Offset(0, 5)),
+            BoxShadow(
+              color: Colors.black.withOpacity(0.03),
+              blurRadius: 10,
+              offset: const Offset(0, 5),
+            ),
           ],
         ),
         child: Column(
@@ -185,13 +238,22 @@ class _FarmerDashboardPageState extends State<FarmerDashboardPage> {
           children: [
             Container(
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
               child: Icon(icon, color: color, size: 20),
             ),
             const SizedBox(height: 16),
-            Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+            Text(
+              value,
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 4),
-            Text(title, style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
+            Text(
+              title,
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+            ),
           ],
         ),
       ),
@@ -205,7 +267,11 @@ class _FarmerDashboardPageState extends State<FarmerDashboardPage> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10, offset: const Offset(0, 2)),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
         ],
       ),
       child: Row(
@@ -217,12 +283,16 @@ class _FarmerDashboardPageState extends State<FarmerDashboardPage> {
               width: 80,
               height: 80,
               fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => Container(
-                width: 80,
-                height: 80,
-                color: Colors.grey.shade100,
-                child: const Icon(Icons.image_not_supported_outlined, color: Colors.grey),
-              ),
+              errorBuilder:
+                  (context, error, stackTrace) => Container(
+                    width: 80,
+                    height: 80,
+                    color: Colors.grey.shade100,
+                    child: const Icon(
+                      Icons.image_not_supported_outlined,
+                      color: Colors.grey,
+                    ),
+                  ),
             ),
           ),
           const SizedBox(width: 16),
@@ -231,15 +301,21 @@ class _FarmerDashboardPageState extends State<FarmerDashboardPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  listing.title,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  listing.getLocalizedTitle(context.locale.languageCode),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
                 Text(
                   "${listing.price} EGP / ${listing.unit}",
-                  style: const TextStyle(color: Color(0xff1B5E3C), fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    color: Color(0xff1B5E3C),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 _buildStatusChip(listing.status),
@@ -258,7 +334,7 @@ class _FarmerDashboardPageState extends State<FarmerDashboardPage> {
   Widget _buildStatusChip(String status) {
     Color color;
     String label;
-    
+
     switch (status.toUpperCase()) {
       case 'AVAILABLE':
         color = Colors.green;
@@ -285,7 +361,11 @@ class _FarmerDashboardPageState extends State<FarmerDashboardPage> {
       ),
       child: Text(
         label,
-        style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold),
+        style: TextStyle(
+          color: color,
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }

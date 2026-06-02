@@ -33,15 +33,18 @@ class _MyorderState extends State<Myorder> {
     return orders.where((order) {
       // Search Logic
       final searchLower = _searchQuery.toLowerCase();
-      final matchesSearch = order.id.toLowerCase().contains(searchLower) ||
-          (order.orderNumber.toLowerCase().contains(searchLower)); 
-          // Note: Frontend also searches item titles, but OrderModel might need careful handling if items is empty
-          // We can add title search if we iterate through order.items safely
-          
+      final matchesSearch =
+          order.id.toLowerCase().contains(searchLower) ||
+          (order.orderNumber.toLowerCase().contains(searchLower));
+      // Note: Frontend also searches item titles, but OrderModel might need careful handling if items is empty
+      // We can add title search if we iterate through order.items safely
+
       bool matchesTitle = false;
       if (order.items.isNotEmpty) {
         for (var item in order.items) {
-          final title = item.listing?.title;
+          final title = item.listing?.getLocalizedTitle(
+            context.locale.languageCode,
+          );
           if (title != null && title.toLowerCase().contains(searchLower)) {
             matchesTitle = true;
             break;
@@ -50,8 +53,10 @@ class _MyorderState extends State<Myorder> {
       }
 
       // Status Logic
-      final matchesStatus = _statusFilter == "ALL" || order.status.toUpperCase() == _statusFilter.toUpperCase();
-      
+      final matchesStatus =
+          _statusFilter == "ALL" ||
+          order.status.toUpperCase() == _statusFilter.toUpperCase();
+
       return (matchesSearch || matchesTitle) && matchesStatus;
     }).toList();
   }
@@ -63,7 +68,7 @@ class _MyorderState extends State<Myorder> {
     // Dynamic Header Text based on Role
     String headerTitle = "orders_management".tr();
     String headerSubtitle = "orders_management_desc".tr();
-    
+
     if (_userRole == "FARMER") {
       headerTitle = "sales_management".tr();
       headerSubtitle = "sales_management_desc".tr();
@@ -78,7 +83,11 @@ class _MyorderState extends State<Myorder> {
         leading: const ArrowBack(),
         title: Text(
           headerTitle,
-          style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF1a1a1a), fontSize: 20),
+          style: const TextStyle(
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF1a1a1a),
+            fontSize: 20,
+          ),
         ),
         backgroundColor: Colors.white,
         elevation: 0,
@@ -97,7 +106,7 @@ class _MyorderState extends State<Myorder> {
               style: const TextStyle(fontSize: 14, color: Color(0xFF94A3B8)),
             ),
           ),
-          
+
           // Search & Filters
           Container(
             color: Colors.white,
@@ -114,15 +123,21 @@ class _MyorderState extends State<Myorder> {
                     onChanged: (val) => setState(() => _searchQuery = val),
                     decoration: InputDecoration(
                       hintText: "search_orders_hint".tr(),
-                      hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
-                      prefixIcon: const Icon(Icons.search, color: Color(0xFF94A3B8)),
+                      hintStyle: const TextStyle(
+                        color: Color(0xFF94A3B8),
+                        fontSize: 14,
+                      ),
+                      prefixIcon: const Icon(
+                        Icons.search,
+                        color: Color(0xFF94A3B8),
+                      ),
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Filter Chips
                 SizedBox(
                   height: 40,
@@ -151,7 +166,9 @@ class _MyorderState extends State<Myorder> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const CircularProgressIndicator(color: Color(0xFF2E7D32)),
+                        const CircularProgressIndicator(
+                          color: Color(0xFF2E7D32),
+                        ),
                         const SizedBox(height: 16),
                         Text(
                           "loading_orders".tr(),
@@ -162,9 +179,14 @@ class _MyorderState extends State<Myorder> {
                   );
                 }
                 if (state is OrdersError) {
-                  return Center(child: Text(state.message, style: const TextStyle(color: Colors.red)));
+                  return Center(
+                    child: Text(
+                      state.message,
+                      style: const TextStyle(color: Colors.red),
+                    ),
+                  );
                 }
-                
+
                 if (state is OrdersLoaded) {
                   final filtered = _getFilteredOrders(state.orders);
 
@@ -198,9 +220,13 @@ class _MyorderState extends State<Myorder> {
         margin: const EdgeInsets.only(right: 8, left: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF2E7D32).withOpacity(0.05) : Colors.white,
+          color:
+              isSelected
+                  ? const Color(0xFF2E7D32).withOpacity(0.05)
+                  : Colors.white,
           border: Border.all(
-            color: isSelected ? const Color(0xFF2E7D32) : const Color(0xFFE2E8F0),
+            color:
+                isSelected ? const Color(0xFF2E7D32) : const Color(0xFFE2E8F0),
             width: 1.5,
           ),
           borderRadius: BorderRadius.circular(10),
@@ -211,7 +237,10 @@ class _MyorderState extends State<Myorder> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: isSelected ? const Color(0xFF2E7D32) : const Color(0xFF64748B),
+              color:
+                  isSelected
+                      ? const Color(0xFF2E7D32)
+                      : const Color(0xFF64748B),
             ),
           ),
         ),
@@ -233,12 +262,20 @@ class _MyorderState extends State<Myorder> {
                 color: Color(0xFFF1F5F9),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.shopping_bag_outlined, size: 40, color: Color(0xFFCBD5E1)),
+              child: const Icon(
+                Icons.shopping_bag_outlined,
+                size: 40,
+                color: Color(0xFFCBD5E1),
+              ),
             ),
             const SizedBox(height: 24),
             Text(
               "no_orders".tr(),
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF1E293B),
+              ),
             ),
             const SizedBox(height: 12),
             Text(
@@ -251,18 +288,29 @@ class _MyorderState extends State<Myorder> {
               onPressed: () {
                 Navigator.pushReplacement(
                   context,
-                  MaterialPageRoute(builder: (_) => const MainScreen(initialPage: 0)), // Go to Home
+                  MaterialPageRoute(
+                    builder: (_) => const MainScreen(initialPage: 0),
+                  ), // Go to Home
                 );
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF2E7D32),
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 14,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 elevation: 0,
               ),
               child: Text(
                 "shop_now".tr(),
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
               ),
             ),
           ],

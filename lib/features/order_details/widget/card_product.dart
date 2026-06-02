@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:finall_app/core/utils/export_packeg.dart';
 import 'package:finall_app/core/utils/image_url_utils.dart';
 import '../../orders/data/models/order_model.dart';
@@ -26,8 +27,12 @@ class CardProduct extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                item.listing?.title ?? "Product",
-                style: AppTextStyles.heading.copyWith(color: AppColors.primary, fontSize: 18),
+                item.listing?.getLocalizedTitle(context.locale.languageCode) ??
+                    "Product",
+                style: AppTextStyles.heading.copyWith(
+                  color: AppColors.primary,
+                  fontSize: 18,
+                ),
               ),
               const SizedBox(height: 4),
               Text("Quantity: ${item.quantity}", style: AppTextStyles.body),
@@ -36,7 +41,10 @@ class CardProduct extends StatelessWidget {
         ),
         Text(
           "${item.price} EGP",
-          style: AppTextStyles.heading.copyWith(color: Colors.orange, fontSize: 16),
+          style: AppTextStyles.heading.copyWith(
+            color: Colors.orange,
+            fontSize: 16,
+          ),
         ),
       ],
     );

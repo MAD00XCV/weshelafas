@@ -4,8 +4,8 @@ import 'package:intl/intl.dart';
 
 class ListingModel {
   final String id;
-  final Map<String, dynamic>? titleTranslations;
-  final Map<String, dynamic>? descriptionTranslations;
+  final Map<String, String>? titleTranslations;
+  final Map<String, String>? descriptionTranslations;
   final String _staticTitle;
   final String? _staticDescription;
 
@@ -13,7 +13,10 @@ class ListingModel {
     final currentLocale = Intl.defaultLocale ?? 'en';
     final langCode = currentLocale.split('_').first;
     if (titleTranslations != null) {
-      return titleTranslations![langCode] ?? titleTranslations!['en'] ?? titleTranslations!['ar'] ?? _staticTitle;
+      return titleTranslations![langCode] ??
+          titleTranslations!['en'] ??
+          titleTranslations!['ar'] ??
+          _staticTitle;
     }
     return _staticTitle;
   }
@@ -22,26 +25,37 @@ class ListingModel {
     final currentLocale = Intl.defaultLocale ?? 'en';
     final langCode = currentLocale.split('_').first;
     if (descriptionTranslations != null) {
-      return descriptionTranslations![langCode] ?? descriptionTranslations!['en'] ?? descriptionTranslations!['ar'] ?? _staticDescription;
+      return descriptionTranslations![langCode] ??
+          descriptionTranslations!['en'] ??
+          descriptionTranslations!['ar'] ??
+          _staticDescription ??
+          '';
     }
-    return _staticDescription;
+    return _staticDescription ?? '';
   }
 
   // To truly support dynamic switching, we'll store the maps
   // and add a method that takes context or locale string.
   String getLocalizedTitle(String locale) {
     if (titleTranslations != null) {
-      return titleTranslations![locale] ?? titleTranslations!['ar'] ?? titleTranslations!['en'] ?? _staticTitle;
+      return titleTranslations![locale] ??
+          titleTranslations!['ar'] ??
+          titleTranslations!['en'] ??
+          _staticTitle;
     }
     return _staticTitle;
   }
 
   String? getLocalizedDescription(String locale) {
     if (descriptionTranslations != null) {
-      return descriptionTranslations![locale] ?? descriptionTranslations!['ar'] ?? descriptionTranslations!['en'] ?? _staticDescription;
+      return descriptionTranslations![locale] ??
+          descriptionTranslations!['ar'] ??
+          descriptionTranslations!['en'] ??
+          _staticDescription;
     }
     return _staticDescription;
   }
+
   final double quantity;
   final double? minOrderQuantity;
   final String unit;
@@ -81,8 +95,8 @@ class ListingModel {
     this.expiryDuration,
     this.harvestDate,
     this.usage,
-  })  : _staticTitle = title,
-        _staticDescription = description;
+  }) : _staticTitle = title,
+       _staticDescription = description;
 
   static double _parseDouble(dynamic value) {
     if (value == null) return 0.0;
@@ -91,23 +105,43 @@ class ListingModel {
     return 0.0;
   }
 
+  static Map<String, String>? _parseTaggedMultilingualText(String raw) {
+    final regex = RegExp(r'\[(ar|en):(.*?)\]');
+    final matches = regex.allMatches(raw);
+    if (matches.isEmpty) return null;
+
+    final map = <String, String>{};
+    for (final match in matches) {
+      final key = match.group(1);
+      final value = match.group(2)?.trim();
+      if (key != null && value != null && value.isNotEmpty) {
+        map[key] = value;
+      }
+    }
+    return map.isEmpty ? null : map;
+  }
+
   factory ListingModel.fromJson(Map<String, dynamic> json) {
-    Map<String, dynamic>? titleMap;
+    Map<String, String>? titleMap;
     String staticTitle = '';
     if (json['title'] is Map) {
-      titleMap = json['title'] as Map<String, dynamic>;
+      titleMap = Map<String, String>.from(json['title'] as Map);
       staticTitle = titleMap['en'] ?? titleMap['ar'] ?? '';
     } else {
       staticTitle = json['title']?.toString() ?? '';
+      titleMap = _parseTaggedMultilingualText(staticTitle);
     }
 
-    Map<String, dynamic>? descMap;
+    Map<String, String>? descMap;
     String? staticDesc;
     if (json['description'] is Map) {
-      descMap = json['description'] as Map<String, dynamic>;
+      descMap = Map<String, String>.from(json['description'] as Map);
       staticDesc = descMap['en'] ?? descMap['ar'];
     } else {
       staticDesc = json['description']?.toString();
+      if (staticDesc != null) {
+        descMap = _parseTaggedMultilingualText(staticDesc);
+      }
     }
 
     return ListingModel(

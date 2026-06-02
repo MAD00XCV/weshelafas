@@ -36,7 +36,7 @@ class Productdetails extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildTitleSection(),
+                    _buildTitleSection(context),
                     const SizedBox(height: 20),
                     _buildInfoChips(),
                     const SizedBox(height: 25),
@@ -123,7 +123,7 @@ class Productdetails extends StatelessWidget {
     );
   }
 
-  Widget _buildTitleSection() {
+  Widget _buildTitleSection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -132,7 +132,7 @@ class Productdetails extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                listing.title,
+                listing.getLocalizedTitle(context.locale.languageCode),
                 style: const TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
@@ -384,7 +384,11 @@ class Productdetails extends StatelessWidget {
                   context.read<CartController>().addToCart(listing);
                   SnackBarUtils.showSuccess(
                     context,
-                    "added_to_cart_success".tr(args: [listing.title]),
+                    "added_to_cart_success".tr(
+                      args: [
+                        listing.getLocalizedTitle(context.locale.languageCode),
+                      ],
+                    ),
                   );
                 },
                 child: Text(

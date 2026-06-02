@@ -11,10 +11,7 @@ import '../../cart/widgets/cart_controller.dart';
 class CardFavourite extends StatelessWidget {
   final ListingModel listing;
 
-  const CardFavourite({
-    super.key,
-    required this.listing,
-  });
+  const CardFavourite({super.key, required this.listing});
 
   @override
   Widget build(BuildContext context) {
@@ -43,15 +40,24 @@ class CardFavourite extends StatelessWidget {
                     child: Image.network(
                       ImageUrlUtils.getFullUrl(listing.image),
                       fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) => const Icon(Icons.broken_image, size: 80),
+                      errorBuilder:
+                          (context, error, stackTrace) =>
+                              const Icon(Icons.broken_image, size: 80),
                     ),
                   ),
                   Positioned(
                     right: 0,
                     top: 0,
                     child: GestureDetector(
-                      onTap: () => context.read<FavoriteCubit>().toggleFavorite(listing.id),
-                      child: const Icon(Icons.favorite, color: Colors.green, size: 24),
+                      onTap:
+                          () => context.read<FavoriteCubit>().toggleFavorite(
+                            listing.id,
+                          ),
+                      child: const Icon(
+                        Icons.favorite,
+                        color: Colors.green,
+                        size: 24,
+                      ),
                     ),
                   ),
                 ],
@@ -59,7 +65,7 @@ class CardFavourite extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              listing.title,
+              listing.getLocalizedTitle(context.locale.languageCode),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               maxLines: 1,
@@ -69,15 +75,29 @@ class CardFavourite extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                ...List.generate(5, (index) => Icon(Icons.star, color: index < 4 ? Colors.green : Colors.grey.shade300, size: 14)),
+                ...List.generate(
+                  5,
+                  (index) => Icon(
+                    Icons.star,
+                    color: index < 4 ? Colors.green : Colors.grey.shade300,
+                    size: 14,
+                  ),
+                ),
                 const SizedBox(width: 4),
-                const Text("4.5/5", style: TextStyle(fontSize: 12, color: Colors.grey)),
+                const Text(
+                  "4.5/5",
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                ),
               ],
             ),
             const SizedBox(height: 6),
             Text(
               "${listing.price} EGP",
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.black87),
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
             ),
             const SizedBox(height: 10),
             SizedBox(
@@ -95,12 +115,19 @@ class CardFavourite extends StatelessWidget {
                   context.read<CartController>().addToCart(listing);
                   SnackBarUtils.showSuccess(
                     context,
-                    "added_to_cart_success".tr(args: [listing.title]),
+                    "added_to_cart_success".tr(
+                      args: [
+                        listing.getLocalizedTitle(context.locale.languageCode),
+                      ],
+                    ),
                   );
                 },
                 child: Text(
                   "add_to_cart".tr(),
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
